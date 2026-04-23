@@ -39,7 +39,6 @@ export default function StudioDashboard() {
     try {
       let finalImageUrl = "";
 
-      // 1. If a user selected a file, it uploads it to Supabase first!
       if (imageFile) {
         const fileExt = imageFile.name.split('.').pop();
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
@@ -50,7 +49,6 @@ export default function StudioDashboard() {
 
         if (uploadError) throw new Error("Image upload failed");
 
-        // it gets the permanent public URL
         const { data: publicUrlData } = supabase.storage
           .from("article-images")
           .getPublicUrl(fileName);
@@ -58,7 +56,6 @@ export default function StudioDashboard() {
         finalImageUrl = publicUrlData.publicUrl;
       }
 
-      // 2. it now sends everything (including the new image URL) to my Go API
       const payload = {
         ...formData,
         image_url: finalImageUrl,
@@ -72,7 +69,6 @@ export default function StudioDashboard() {
 
       if (!res.ok) throw new Error("Failed to save article");
 
-      // it clears the form
       setFormData({ title: "", category: "", summary: "", content: "" ,author: "",});
       setImageFile(null);
     
@@ -90,32 +86,39 @@ export default function StudioDashboard() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-900 p-8">
-      <div className="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-2xl">
+    <main className="min-h-screen bg-slate-900 p-4 md:p-8">
+      <div className="max-w-3xl mx-auto bg-white p-5 md:p-8 rounded-xl shadow-2xl">
         
-        <div className="flex justify-between items-center mb-8 border-b pb-4">
+        {/* MOBILE OPTIMIZED HEADER */}
+        <div className="flex flex-col md:flex-row md:justify-between items-start md:items-center mb-6 md:mb-8 border-b pb-4 gap-4 md:gap-0">
           <div>
-            <h1 className="text-3xl font-black text-slate-800 tracking-tight">State TV Newsroom</h1>
-            <p className="text-slate-500 mt-1">Sanity-style CMS uploader.</p>
+            <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight">State TV Newsroom</h1>
+            <p className="text-sm md:text-base text-slate-500 mt-1">Sanity-style CMS uploader.</p>
           </div>
-          <a href="/dashboard" className="text-blue-600 font-bold hover:underline">
+          <a 
+            href="/dashboard" 
+            className="w-full md:w-auto text-center bg-blue-50 md:bg-transparent text-blue-600 font-bold py-3 md:py-0 rounded-lg md:rounded-none hover:underline"
+          >
             Manage Articles &rarr;
           </a>
         </div>
 
         {message.text && (
-          <div className={`p-4 rounded-md mb-6 font-medium ${message.type === "success" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
+          <div className={`p-4 rounded-md mb-6 font-medium text-sm md:text-base ${message.type === "success" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>
             {message.text}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 md:col-span-1">
+        <form onSubmit={handleSubmit} className="space-y-5 md:space-y-6">
+          
+          {/* MOBILE OPTIMIZED GRID */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+            
+            <div className="col-span-1 md:col-span-2">
               <label className="block text-sm font-bold text-slate-700 mb-1">Headline</label>
-              <input type="text" name="title" required value={formData.title} onChange={handleChange} className="w-full border-2 border-slate-200 rounded-lg p-3" />
+              <input type="text" name="title" required value={formData.title} onChange={handleChange} className="w-full border-2 border-slate-200 rounded-lg p-3 md:p-4 text-base focus:border-blue-500 outline-none transition" />
             </div>
-          {/*  THE NEW DROPDOWN CATEGORY MENU  */}
+
             <div>
               <label className="block text-sm font-bold text-slate-700 mb-1">Category</label>
               <select 
@@ -123,7 +126,7 @@ export default function StudioDashboard() {
                 required 
                 value={formData.category} 
                 onChange={handleChange} 
-                className="w-full border-2 border-slate-200 rounded-lg p-3 bg-white"
+                className="w-full border-2 border-slate-200 rounded-lg p-3 md:p-4 text-base bg-white focus:border-blue-500 outline-none transition appearance-none"
               >
                 <option value="" disabled>Select a category...</option>
                 <option value="Politics">Politics</option>
@@ -134,35 +137,36 @@ export default function StudioDashboard() {
                 <option value="Crime">Crime</option>
               </select>
             </div>
+
             <div>
               <label className="block text-sm font-bold text-slate-700 mb-1">Author Name</label>
-              <input type="text" name="author" required value={formData.author} onChange={handleChange} className="w-full border-2 border-slate-200 rounded-lg p-3" placeholder="e.g. Nebianet Usaini" />
+              <input type="text" name="author" required value={formData.author} onChange={handleChange} className="w-full border-2 border-slate-200 rounded-lg p-3 md:p-4 text-base focus:border-blue-500 outline-none transition" placeholder="e.g. Nebianet Usaini" />
             </div>
           </div>
 
-          {/* THE NEW FILE UPLOAD BUTTON */}
-          <div className="bg-slate-50 p-4 rounded-lg border-2 border-dashed border-slate-300">
+          {/* MOBILE OPTIMIZED FILE UPLOAD */}
+          <div className="bg-slate-50 p-4 md:p-5 rounded-lg border-2 border-dashed border-slate-300">
             <label className="block text-sm font-bold text-slate-700 mb-2">Upload Cover Image</label>
             <input 
               id="image-upload"
               type="file" 
               accept="image/*"
               onChange={handleFileChange} 
-              className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition" 
+              className="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200 transition cursor-pointer" 
             />
           </div>
 
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-1">Summary snippet</label>
-            <textarea name="summary" required rows={2} value={formData.summary} onChange={handleChange} className="w-full border-2 border-slate-200 rounded-lg p-3" />
+            <textarea name="summary" required rows={2} value={formData.summary} onChange={handleChange} className="w-full border-2 border-slate-200 rounded-lg p-3 md:p-4 text-base focus:border-blue-500 outline-none transition resize-none" />
           </div>
 
           <div>
             <label className="block text-sm font-bold text-slate-700 mb-1">Full Story</label>
-            <textarea name="content" required rows={8} value={formData.content} onChange={handleChange} className="w-full border-2 border-slate-200 rounded-lg p-3" />
+            <textarea name="content" required rows={8} value={formData.content} onChange={handleChange} className="w-full border-2 border-slate-200 rounded-lg p-3 md:p-4 text-base focus:border-blue-500 outline-none transition resize-y" />
           </div>
 
-          <button type="submit" disabled={isLoading} className="w-full bg-slate-900 text-white font-bold py-4 rounded-lg hover:bg-slate-800 transition disabled:bg-slate-400">
+          <button type="submit" disabled={isLoading} className="w-full bg-slate-900 text-white font-bold py-4 text-lg rounded-lg hover:bg-slate-800 transition disabled:bg-slate-400 active:scale-[0.98]">
             {isLoading ? "Uploading & Broadcasting..." : "Publish to State TV"}
           </button>
         </form>
